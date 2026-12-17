@@ -1722,7 +1722,13 @@ html body .sd-callout-chip {
 }
 @media (max-width: 980px) {
   html body .sd-info-float {
-    top: 58px;
+    top: var(--mobile-info-top, 74px);
+    width: calc(100vw - 24px);
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+  }
+  html body .sd-info-float.sd-info-open {
+    width: calc(100vw - 24px);
     max-width: calc(100vw - 24px);
   }
   html body .sd-control-bar .sd-tune:not([hidden]) {
@@ -1731,16 +1737,121 @@ html body .sd-callout-chip {
   }
 }
 @media (max-width: 720px) {
+  html body .sd-top {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    padding: max(10px, env(safe-area-inset-top)) 12px 0;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  html body .sd-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: var(--g-fill);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--g-rim);
+  }
+  html body .sd-title {
+    font-size: 14px;
+    line-height: 1.18;
+    white-space: normal;
+  }
+  html body .sd-about {
+    display: block;
+    font-size: 10.5px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  html body .sd-top-right {
+    gap: 6px;
+    margin-left: 0;
+    flex-shrink: 0;
+  }
+  html body .sd-lang-pill {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  html body .sd-light-toggle {
+    height: 40px;
+    padding: 0 13px 0 10px;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  html body .sd-info-float {
+    background: rgba(16, 20, 28, 0.72);
+    border-radius: 14px;
+  }
+  html body[data-theme="light"] .sd-info-float {
+    background: rgba(255, 255, 255, 0.82);
+  }
+  html body .sd-slide-bar {
+    min-height: 42px;
+    padding: 7px 12px;
+    gap: 8px;
+  }
+  html body .sd-slide-title {
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  html body .sd-info-panel {
+    padding: 12px 14px 14px;
+    max-height: 38vh;
+    overflow-y: auto;
+  }
+  html body .sd-info-text {
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  html body .sd-spec-chip {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  html body .sd-control-bar {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
   html body .sd-bar-main {
-    grid-template-columns: 1fr auto;
-    row-gap: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
     padding: 6px 10px;
   }
   html body .sd-bar-center {
-    grid-column: 1 / -1;
+    width: 100%;
     order: -1;
+    overflow-x: auto;
+    justify-content: flex-start;
     padding-bottom: 4px;
     border-bottom: 1px solid var(--g-hover);
+  }
+  html body .sd-bar-left {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  html body .sd-control-bar .sd-btn-play,
+  html body .sd-control-bar .sd-btn-play:hover {
+    min-width: 72px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  html body .sd-control-bar .sd-variant-btn {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
   }
   html body .sd-control-bar .sd-tune:not([hidden]) {
     grid-template-columns: 1fr;
@@ -8157,10 +8268,24 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     infoFloat.style.left = "";
     infoFloat.style.top = "";
     infoFloat.style.transform = "";
+    syncMobileInfoTop();
   });
+  function syncMobileInfoTop() {
+    if (window.innerWidth > 980 || !topHeader || draggedInfo) {
+      if (window.innerWidth > 980) document.documentElement.style.removeProperty("--mobile-info-top");
+      return;
+    }
+    const hdrRect = topHeader.getBoundingClientRect();
+    const topRightRect = topHeader.querySelector(".sd-top-right")?.getBoundingClientRect();
+    const brandRect = topHeader.querySelector(".sd-brand")?.getBoundingClientRect();
+    const maxBottom = Math.max(hdrRect.bottom, topRightRect?.bottom || 0, brandRect?.bottom || 0);
+    document.documentElement.style.setProperty("--mobile-info-top", `${Math.ceil(maxBottom + 10)}px`);
+  }
   window.addEventListener("resize", () => {
     if (draggedInfo) clampInfoPos();
+    syncMobileInfoTop();
   });
+  requestAnimationFrame(syncMobileInfoTop);
 
   // 2. Full-Width Bottom Control Bar
   const controlBar = document.createElement("div");
@@ -8596,6 +8721,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     document.documentElement.lang = lang;
     btn.textContent = lang === "es" ? "EN" : "ES";
     btn.setAttribute("aria-label", lang === "es" ? "View in English" : "Ver en español");
+    requestAnimationFrame(() => typeof syncMobileInfoTop === "function" && syncMobileInfoTop());
     try { localStorage.setItem("aqua-lang", lang); } catch {}
   }
   btn.addEventListener("click", () => set(lang === "es" ? "en" : "es"));
