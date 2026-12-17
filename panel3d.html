@@ -1197,34 +1197,54 @@ html body[data-theme="light"] .sd-lt-dot {
   box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
 }
 
-/* ---- Larger Translucent Frosted-Glass Draggable Info Panel ---- */
+/* ---- Dockable Full-Width Frosted-Glass Info Panel ---- */
 html body .sd-info-float {
   position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: var(--mobile-info-top, 68px);
+  left: 16px;
+  right: 16px;
+  transform: none;
   z-index: 24;
-  width: max-content;
-  min-width: 320px;
-  max-width: min(540px, calc(100vw - 560px));
+  width: calc(100vw - 32px);
+  min-width: 0;
+  max-width: none;
   border-radius: 16px;
-  background: rgba(18, 22, 30, 0.42);
+  background: rgba(18, 22, 30, 0.56);
   backdrop-filter: blur(28px) saturate(1.75) brightness(1.06);
   -webkit-backdrop-filter: blur(28px) saturate(1.75) brightness(1.06);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 44px -10px rgba(0, 0, 0, 0.58);
   pointer-events: auto;
   overflow: hidden;
-  transition: opacity 0.25s ease, background-color 0.65s ease, box-shadow 0.65s ease, max-width 0.25s ease;
+  transition: opacity 0.25s ease, background-color 0.65s ease, box-shadow 0.65s ease;
 }
 html body[data-theme="light"] .sd-info-float {
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 36px -10px rgba(18, 20, 24, 0.18);
 }
 html body .sd-info-float.sd-info-open {
-  width: min(680px, calc(100vw - 32px));
-  max-width: min(680px, calc(100vw - 32px));
+  width: calc(100vw - 32px);
+  max-width: none;
+}
+html body .sd-info-float.sd-info-docked,
+html body[data-theme="light"] .sd-info-float.sd-info-docked,
+html body .sd-info-float.sd-info-docked.sd-info-open {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  border-radius: 14px 14px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--g-hover);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 html body .sd-info-float.sd-dragging,
 html body .sd-info-float.sd-dragging .sd-slide-bar {
@@ -1237,17 +1257,27 @@ html body .sd-slide-bar {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 46px;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 7px 16px;
   cursor: grab;
   user-select: none;
   touch-action: none;
+}
+html body .sd-info-docked .sd-slide-bar {
+  min-height: 38px;
+  padding: 6px 16px;
 }
 html body .sd-info-float.sd-info-open .sd-slide-bar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 html body[data-theme="light"] .sd-info-float.sd-info-open .sd-slide-bar {
   border-bottom: 1px solid rgba(18, 20, 24, 0.09);
+}
+html body .sd-slide-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 html body .sd-slide-meta {
   display: flex;
@@ -1290,8 +1320,12 @@ html body .sd-mini-btn {
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
+html body .sd-dock-btn {
+  font-size: 11px;
+  padding: 0 10px;
+}
 html body .sd-mini-btn:hover { background: var(--g-track); color: var(--ink); }
-html body .sd-mini-btn[aria-pressed="true"] { background: var(--pill-active); color: var(--pill-active-ink); }
+html body .sd-mini-btn[aria-pressed="true"].sd-info-btn { background: var(--pill-active); color: var(--pill-active-ink); }
 html body .sd-slide-bar .sd-sub-progress {
   position: absolute;
   left: 16px;
@@ -1301,8 +1335,14 @@ html body .sd-slide-bar .sd-sub-progress {
   background: transparent;
 }
 html body .sd-info-panel {
-  padding: 16px 22px 18px;
+  padding: 14px 18px 16px;
   text-align: left;
+}
+html body .sd-info-docked .sd-info-panel {
+  background: rgba(255, 255, 255, 0.03);
+}
+html body[data-theme="light"] .sd-info-docked .sd-info-panel {
+  background: rgba(18, 20, 24, 0.025);
 }
 html body .sd-info-text {
   margin: 0;
@@ -1721,15 +1761,13 @@ html body .sd-callout-chip {
   }
 }
 @media (max-width: 980px) {
-  html body .sd-info-float {
+  html body .sd-info-float:not(.sd-info-docked) {
     top: var(--mobile-info-top, 74px);
+    left: 12px;
+    right: 12px;
     width: calc(100vw - 24px);
     min-width: 0;
-    max-width: calc(100vw - 24px);
-  }
-  html body .sd-info-float.sd-info-open {
-    width: calc(100vw - 24px);
-    max-width: calc(100vw - 24px);
+    max-width: none;
   }
   html body .sd-control-bar .sd-tune:not([hidden]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1786,11 +1824,14 @@ html body .sd-callout-chip {
     gap: 6px;
     font-size: 12.5px;
   }
-  html body .sd-info-float {
+  html body .sd-info-float:not(.sd-info-docked) {
+    left: 10px;
+    right: 10px;
+    width: calc(100vw - 20px);
     background: rgba(16, 20, 28, 0.72);
     border-radius: 14px;
   }
-  html body[data-theme="light"] .sd-info-float {
+  html body[data-theme="light"] .sd-info-float:not(.sd-info-docked) {
     background: rgba(255, 255, 255, 0.82);
   }
   html body .sd-slide-bar {
@@ -8161,13 +8202,15 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
   if (utilsEl && !utilsEl.children.length) utilsEl.remove();
   if (rightEl && !rightEl.children.length) rightEl.remove();
 
-  // 1. Separate Floating Info Bar (top-center)
-  let slideIdxEl, slideTitleEl, infoBtnEl, minBtnEl, restoreBtnEl, infoPanelEl, infoTextEl, infoSpecsEl;
+  // 1. Dockable Full-Width Info Panel (defaults docked inside controls bar; undocks to full-width float)
+  let slideIdxEl, slideTitleEl, infoBtnEl, dockBtnEl, minBtnEl, restoreBtnEl, infoPanelEl, infoTextEl, infoSpecsEl;
   let syncPlayLifecycle = null;
   let syncPlayLabel = () => {};
+  let infoDocked = true;
+  let setInfoDocked = () => {};
   const layerBtns = [];
   const infoFloat = document.createElement("div");
-  infoFloat.className = "sd-info-float";
+  infoFloat.className = "sd-info-float sd-info-docked";
   infoFloat.id = "sd-info-float";
 
   const slideBar = document.createElement("div");
@@ -8186,6 +8229,15 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
   slideTitleEl.className = "sd-slide-title";
   slideMeta.append(dragGrip, slideIdxEl, slideTitleEl);
 
+  const slideActions = document.createElement("div");
+  slideActions.className = "sd-slide-actions";
+  dockBtnEl = document.createElement("button");
+  dockBtnEl.type = "button";
+  dockBtnEl.className = "sd-mini-btn sd-dock-btn";
+  dockBtnEl.id = "sd-dock-btn";
+  dockBtnEl.setAttribute("aria-pressed", "true");
+  dockBtnEl.textContent = "↗ Float";
+
   infoBtnEl = document.createElement("button");
   infoBtnEl.type = "button";
   infoBtnEl.className = "sd-mini-btn sd-info-btn";
@@ -8193,7 +8245,8 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
   infoBtnEl.setAttribute("aria-pressed", "false");
   infoBtnEl.textContent = "Info ▾";
 
-  slideBar.append(slideMeta, infoBtnEl);
+  slideActions.append(dockBtnEl, infoBtnEl);
+  slideBar.append(slideMeta, slideActions);
   if (subProg) slideBar.appendChild(subProg);
 
   infoPanelEl = document.createElement("div");
@@ -8209,7 +8262,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
   infoFloat.append(slideBar, infoPanelEl);
   document.body.appendChild(infoFloat);
 
-  // Drag handle behavior for floating Info panel (4px threshold, stops canvas orbit, clamps inside viewport, dblclick recenters)
+  // Drag / Dock-Undock behavior for Info panel (stops canvas orbit, clamps inside viewport, snap-docks near control bar)
   let pointerDownInfo = false;
   let draggingInfo = false;
   let draggedInfo = false;
@@ -8218,6 +8271,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
   let startL = 0;
   let startT = 0;
   const clampInfoPos = () => {
+    if (infoDocked) return;
     const maxL = Math.max(8, window.innerWidth - infoFloat.offsetWidth - 8);
     const maxT = Math.max(8, window.innerHeight - infoFloat.offsetHeight - 8);
     const curL = parseFloat(infoFloat.style.left) || 8;
@@ -8225,6 +8279,14 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     infoFloat.style.left = `${Math.max(8, Math.min(maxL, curL))}px`;
     infoFloat.style.top = `${Math.max(8, Math.min(maxT, curT))}px`;
   };
+  function syncMobileInfoTop() {
+    if (infoDocked || draggedInfo || !topHeader) return;
+    const hdrRect = topHeader.getBoundingClientRect();
+    const topRightRect = topHeader.querySelector(".sd-top-right")?.getBoundingClientRect();
+    const brandRect = topHeader.querySelector(".sd-brand")?.getBoundingClientRect();
+    const maxBottom = Math.max(hdrRect.bottom, topRightRect?.bottom || 0, brandRect?.bottom || 0);
+    document.documentElement.style.setProperty("--mobile-info-top", `${Math.ceil(maxBottom + 10)}px`);
+  }
   infoFloat.addEventListener("pointerdown", (e) => e.stopPropagation());
   slideBar.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button") || e.button !== 0) return;
@@ -8242,7 +8304,12 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
     if (!draggingInfo) {
-      if (Math.hypot(dx, dy) < 4) return;
+      if (Math.hypot(dx, dy) < (infoDocked ? 10 : 4)) return;
+      if (infoDocked) {
+        setInfoDocked(false);
+        const sidePad = window.innerWidth <= 720 ? 10 : 16;
+        startL = sidePad;
+      }
       draggingInfo = true;
       draggedInfo = true;
       infoFloat.style.transform = "none";
@@ -8258,34 +8325,23 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     if (draggingInfo) {
       draggingInfo = false;
       infoFloat.classList.remove("sd-dragging");
+      const infR = infoFloat.getBoundingClientRect();
+      const barR = controlBar?.getBoundingClientRect?.();
+      if (barR && barR.height > 0 && infR.bottom >= barR.top - 44) {
+        setInfoDocked(true);
+      }
     }
   };
   window.addEventListener("pointerup", endDragInfo);
   window.addEventListener("pointercancel", endDragInfo);
   slideBar.addEventListener("dblclick", (e) => {
     if (e.target.closest("button")) return;
-    draggedInfo = false;
-    infoFloat.style.left = "";
-    infoFloat.style.top = "";
-    infoFloat.style.transform = "";
-    syncMobileInfoTop();
+    setInfoDocked(true);
   });
-  function syncMobileInfoTop() {
-    if (window.innerWidth > 980 || !topHeader || draggedInfo) {
-      if (window.innerWidth > 980) document.documentElement.style.removeProperty("--mobile-info-top");
-      return;
-    }
-    const hdrRect = topHeader.getBoundingClientRect();
-    const topRightRect = topHeader.querySelector(".sd-top-right")?.getBoundingClientRect();
-    const brandRect = topHeader.querySelector(".sd-brand")?.getBoundingClientRect();
-    const maxBottom = Math.max(hdrRect.bottom, topRightRect?.bottom || 0, brandRect?.bottom || 0);
-    document.documentElement.style.setProperty("--mobile-info-top", `${Math.ceil(maxBottom + 10)}px`);
-  }
   window.addEventListener("resize", () => {
     if (draggedInfo) clampInfoPos();
     syncMobileInfoTop();
   });
-  requestAnimationFrame(syncMobileInfoTop);
 
   // 2. Full-Width Bottom Control Bar
   const controlBar = document.createElement("div");
@@ -8405,6 +8461,32 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     controlBar.append(tuneDrawer, barMain);
     document.body.appendChild(controlBar);
 
+    const syncDockButton = () => {
+      if (!dockBtnEl) return;
+      dockBtnEl.setAttribute("aria-pressed", String(infoDocked));
+      setText(dockBtnEl, infoDocked ? `↗ ${trText("Float")}` : `↙ ${trText("Dock")}`);
+      const tip = infoDocked ? trText("Float info panel") : trText("Dock in control bar");
+      setAttr(dockBtnEl, "title", tip);
+      setAttr(dockBtnEl, "aria-label", tip);
+    };
+    setInfoDocked = (docked) => {
+      infoDocked = Boolean(docked);
+      infoFloat.classList.toggle("sd-info-docked", infoDocked);
+      draggedInfo = false;
+      infoFloat.style.left = "";
+      infoFloat.style.top = "";
+      infoFloat.style.transform = "";
+      if (infoDocked) {
+        controlBar.prepend(infoFloat);
+      } else {
+        document.body.appendChild(infoFloat);
+        requestAnimationFrame(syncMobileInfoTop);
+      }
+      syncDockButton();
+    };
+    globalThis.__studioInfo = { isDocked: () => infoDocked, setDocked: setInfoDocked };
+    setInfoDocked(true);
+
     restoreBtnEl = document.createElement("button");
     restoreBtnEl.type = "button";
     restoreBtnEl.className = "sd-bar-restore";
@@ -8412,6 +8494,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     restoreBtnEl.textContent = "Controls ⌃";
     document.body.appendChild(restoreBtnEl);
 
+    dockBtnEl.addEventListener("click", () => setInfoDocked(!infoDocked));
     infoBtnEl.addEventListener("click", () => {
       infoOpen = !infoOpen;
       infoPanelEl.hidden = !infoOpen;
@@ -8421,6 +8504,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     });
     const toggleMin = () => {
       consoleMin = !consoleMin;
+      if (consoleMin && infoDocked && infoOpen) setInfoDocked(false);
       document.body.classList.toggle("sd-console-min", consoleMin);
       minBtnEl.setAttribute("aria-expanded", String(!consoleMin));
     };
@@ -8428,8 +8512,16 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     restoreBtnEl.addEventListener("click", toggleMin);
 
     let revealTimer = null;
+    let loopTimer = null;
     let wasPlaying = false;
     let manualPause = false;
+    const loopCfg = (globalThis.__studioLoop = { delayMs: 20000, pending: () => Boolean(loopTimer) });
+    const clearLoop = () => {
+      if (loopTimer) {
+        clearTimeout(loopTimer);
+        loopTimer = null;
+      }
+    };
     const clearReveal = () => {
       if (revealTimer) {
         clearTimeout(revealTimer);
@@ -8442,6 +8534,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
       const idx = getActiveStepIdx();
       const total = window.__studio?.steps?.length || 7;
       if (isPlaying) {
+        clearLoop();
         manualPause = false;
         if (idx === 0) {
           setLabelsVisible(false);
@@ -8466,6 +8559,15 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
           wasPlaying = false;
           setLabelsVisible(false);
           window.__studio?.seekStep?.(1);
+          clearLoop();
+          loopTimer = setTimeout(() => {
+            loopTimer = null;
+            if (playBtn?.dataset.playing === "true") return;
+            window.__studio?.seekStep?.(0);
+            setTimeout(() => {
+              if (playBtn?.dataset.playing !== "true") playBtn?.click();
+            }, 0);
+          }, loopCfg.delayMs);
           return;
         }
       }
@@ -8475,6 +8577,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
 
     if (playBtn) {
       playBtn.addEventListener("click", () => {
+        clearLoop();
         if (playBtn.dataset.playing === "true") manualPause = true;
       }, { capture: true });
       playBtn.addEventListener("click", () => {
@@ -8484,9 +8587,15 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
         }, 0);
       });
     }
+    document.getElementById("sd-prev")?.addEventListener("click", clearLoop, { capture: true });
+    document.getElementById("sd-next")?.addEventListener("click", clearLoop, { capture: true });
+    stepsEl.addEventListener("click", (e) => {
+      if (e.target.closest(".sd-step")) clearLoop();
+    }, { capture: true });
 
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
+        clearLoop();
         clearReveal();
         wasPlaying = false;
         manualPause = false;
@@ -8503,10 +8612,7 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
         infoPanelEl.hidden = true;
         infoFloat.classList.remove("sd-info-open");
         infoBtnEl.setAttribute("aria-pressed", "false");
-        draggedInfo = false;
-        infoFloat.style.left = "";
-        infoFloat.style.top = "";
-        infoFloat.style.transform = "";
+        setInfoDocked(true);
         syncSlideAndInfo();
         updateThemeButton();
         syncPlayLabel();
@@ -8557,9 +8663,16 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     setText(slideTitleEl, trText(step.title || ""));
     setText(infoTextEl, trText(step.narration || ""));
     setText(infoBtnEl, `${trText("Info")} ${infoOpen ? "▴" : "▾"}`);
+    if (dockBtnEl) {
+      dockBtnEl.setAttribute("aria-pressed", String(infoDocked));
+      setText(dockBtnEl, infoDocked ? `↗ ${trText("Float")}` : `↙ ${trText("Dock")}`);
+      const tip = infoDocked ? trText("Float info panel") : trText("Dock in control bar");
+      setAttr(dockBtnEl, "title", tip);
+      setAttr(dockBtnEl, "aria-label", tip);
+    }
     const nextBarTitle = lang === "es"
-      ? "Arrastrar para mover · Doble clic para centrar"
-      : "Drag to move · Double-click to reset";
+      ? (infoDocked ? "Arrastrar hacia arriba para flotar" : "Arrastrar para mover · Doble clic para acoplar")
+      : (infoDocked ? "Drag upward to float" : "Drag to move · Double-click to dock");
     if (slideBar.title !== nextBarTitle) slideBar.title = nextBarTitle;
     if (minBtnEl) {
       setAttr(minBtnEl, "aria-label", trText("Hide"));
@@ -8745,6 +8858,6 @@ const STUDIO_CONFIG = {"title":"Aqua aragonite wall","about":"5 onyx panels · 1
     }
     syncSlideAndInfo();
   });
-})({"strings":{"Aqua aragonite wall":"Muro de aragonita aqua","Aqua aragonite wall interactive stage":"Escenario interactivo del muro de aragonita aqua","5 onyx panels · 17'6\" × 9'0\"":"5 paneles de ónix · 533.4 × 274.3 cm","Overview":"Vista general","Reveal":"Presentación","Daylight to backlit reveal":"De luz día a retroiluminado","Watch the five aqua aragonite onyx panels shift from natural daylight to warm backlit illumination as the camera glides across the wall.":"Observa los cinco paneles de ónix aragonita aqua pasar de luz de día natural a retroiluminación cálida mientras la cámara recorre el muro.","Five onyx panels wrap one doorway":"Cinco paneles de ónix envuelven una puerta","Five backlit aqua aragonite panels clad a wall 17'6\" wide and 9'0\" high. A and B sit left of a 4'0\" × 7'0\" opening, D and E sit right of it, and header panel C spans the top.":"Cinco paneles retroiluminados de aragonita aqua revisten un muro de 533.4 cm de ancho por 274.3 cm de alto. A y B quedan a la izquierda de un vano de 121.9 × 213.4 cm, D y E a la derecha, y el cabezal C cubre la parte superior.","C · 4'0\" × 2'0\"":"C · 121.9 × 61.0 cm","A · 8'10\" × 4'6\"":"A · 269.2 × 137.2 cm","Lips":"Retornos","5.9\" lips line the doorway":"Retornos de 15 cm forran la puerta","Every panel that touches the opening carries a 5.9\" onyx lip, turned back toward the wall. The lips on A, B, D and E line the jambs, and the lip on C forms the soffit, so the doorway reads as a stone frame.":"Cada panel junto al vano lleva un retorno de ónix de 15 cm vuelto hacia el muro. Los retornos de A, B, D y E forran las jambas, y el de C forma el plafón del vano, creando un marco de piedra.","5.9\" lip · soffit of C":"Retorno 15 cm · plafón C","Back":"Reverso","Behind each panel: frame and acrylic":"Detrás de cada panel: bastidor y acrílico","Behind each panel: frame, acrylic & 24 drill points":"Detrás de cada panel: bastidor, acrílico y 24 barrenos","Turned around, each panel shows a rectangular metal frame set about 4\" in from its edges; on C the bottom rail sits just above the lip instead. A and B, the two long panels, also carry a vertical acrylic reinforcement at mid-span.":"Al voltearlos, cada panel muestra un bastidor metálico rectangular a unos 10.2 cm hacia dentro de sus bordes; en C el travesaño inferior queda justo arriba del retorno. A y B llevan además un refuerzo vertical de acrílico al centro.","Metal frame":"Bastidor metálico","Acrylic bar · A and B":"Barra de acrílico · A y B","Lip joint":"Unión del retorno","Two stone gussets brace the C lip":"Dos cartelas de piedra refuerzan el retorno de C","The workshop photo of the back of C shows two small stone gusset wedges near the ends of the lip, set between the lip and the panel back. The other lips were not photographed, so their gussets are drawn translucent as an assumption.":"La foto de taller del reverso de C muestra dos cartelas de piedra en cuña cerca de los extremos del retorno, entre el retorno y el panel. Los demás retornos no se fotografiaron, así que sus cartelas se muestran translúcidas.","Gusset wedge (photo)":"Cartela en cuña (foto)","Standoffs":"Separadores","24 standoffs carry the frames":"24 separadores sostienen los bastidores","24 standoffs & wall drill positions":"24 separadores y barrenos en muro","Opening":"Vano","drills":"barrenos","acrylic":"acrílico","Info":"Info","Hide":"Ocultar","Show":"Mostrar","Controls":"Controles","Specs":"Medidas","Panel A / B":"Panel A / B","Panel C":"Panel C","Panel D / E":"Panel D / E","Lip":"Retorno","Inset":"Margen","Pulled off the wall, the panels reveal 24 metal standoffs, one per drill point: 6 on A and B, 4 on C, D and E. Each frame corner, plus the middle of the long rails on A and B, bolts to one.":"Al separarlos del muro, los paneles dejan ver 24 separadores metálicos, uno por barreno: 6 en A y B, 4 en C, D y E. Cada esquina del bastidor, más el centro de los rieles largos en A y B, se atornilla a uno.","24 drill points":"24 barrenos","Wall fit":"Ajuste al muro","Standoff depth & lip reach":"Separador y alcance del retorno","Inside the doorway, the orange guide line marks the wall plane, drawn through the stone. The lip is 5.9\" deep, while the face sits off the wall by the standoff, about 1.2\" of frame and 0.8\" of onyx. Lengthen the standoff in Tune to see where the lip meets the wall.":"Dentro de la puerta, la línea guía naranja marca el plano del muro a través de la piedra. El retorno tiene 15 cm de fondo, mientras que la cara queda separada del muro por el separador, 3 cm de bastidor y 2 cm de ónix. Alarga el separador en Ajustar para ver dónde alcanza al muro.","Wall plane":"Plano del muro","Story steps":"Pasos de la historia","Playback and controls":"Reproducción y controles","Live simulation controls":"Controles de simulación en vivo","What-if presets":"Escenarios","Previous step":"Paso anterior","Next step":"Siguiente paso","Play":"Reproducir","Pause":"Pausa","Play narration":"Reproducir narración","Pause narration":"Pausar narración","Reset view":"Restablecer vista","Reset camera view":"Restablecer vista de cámara","On the wall":"En el muro","Off the wall":"Sin muro","Tune":"Ajustar","Standoff":"Separador","Pull off wall":"Separar del muro","Backlight":"Retroiluminación","Color temp":"Temperatura","Labels":"Etiquetas","Frame":"Bastidor","Acrylic":"Acrílico","Drills (24)":"Barrenos (24)","Lip past wall":"Retorno pasa muro","Face off wall":"Cara-muro","Drill points":"Barrenos","Light":"Claro","Dark":"Oscuro","Daylight":"Luz día","Backlit":"Retroiluminado","Switch to daylight room (backlight off)":"Cambiar a luz de día (sin retroiluminación)","Dim room and turn on backlight":"Oscurecer sala y encender retroiluminación","Toggle color theme":"Cambiar tema de color","Switch to light theme":"Cambiar a tema claro","Switch to dark theme":"Cambiar a tema oscuro"},"segments":{"installed":"instalado","bench":"sin muro","Values at opening":"Valores al abrir"}});</script>
+})({"strings":{"Aqua aragonite wall":"Muro de aragonita aqua","Aqua aragonite wall interactive stage":"Escenario interactivo del muro de aragonita aqua","5 onyx panels · 17'6\" × 9'0\"":"5 paneles de ónix · 533.4 × 274.3 cm","Overview":"Vista general","Reveal":"Presentación","Daylight to backlit reveal":"De luz día a retroiluminado","Watch the five aqua aragonite onyx panels shift from natural daylight to warm backlit illumination as the camera glides across the wall.":"Observa los cinco paneles de ónix aragonita aqua pasar de luz de día natural a retroiluminación cálida mientras la cámara recorre el muro.","Five onyx panels wrap one doorway":"Cinco paneles de ónix envuelven una puerta","Five backlit aqua aragonite panels clad a wall 17'6\" wide and 9'0\" high. A and B sit left of a 4'0\" × 7'0\" opening, D and E sit right of it, and header panel C spans the top.":"Cinco paneles retroiluminados de aragonita aqua revisten un muro de 533.4 cm de ancho por 274.3 cm de alto. A y B quedan a la izquierda de un vano de 121.9 × 213.4 cm, D y E a la derecha, y el cabezal C cubre la parte superior.","C · 4'0\" × 2'0\"":"C · 121.9 × 61.0 cm","A · 8'10\" × 4'6\"":"A · 269.2 × 137.2 cm","Lips":"Retornos","5.9\" lips line the doorway":"Retornos de 15 cm forran la puerta","Every panel that touches the opening carries a 5.9\" onyx lip, turned back toward the wall. The lips on A, B, D and E line the jambs, and the lip on C forms the soffit, so the doorway reads as a stone frame.":"Cada panel junto al vano lleva un retorno de ónix de 15 cm vuelto hacia el muro. Los retornos de A, B, D y E forran las jambas, y el de C forma el plafón del vano, creando un marco de piedra.","5.9\" lip · soffit of C":"Retorno 15 cm · plafón C","Back":"Reverso","Behind each panel: frame and acrylic":"Detrás de cada panel: bastidor y acrílico","Behind each panel: frame, acrylic & 24 drill points":"Detrás de cada panel: bastidor, acrílico y 24 barrenos","Turned around, each panel shows a rectangular metal frame set about 4\" in from its edges; on C the bottom rail sits just above the lip instead. A and B, the two long panels, also carry a vertical acrylic reinforcement at mid-span.":"Al voltearlos, cada panel muestra un bastidor metálico rectangular a unos 10.2 cm hacia dentro de sus bordes; en C el travesaño inferior queda justo arriba del retorno. A y B llevan además un refuerzo vertical de acrílico al centro.","Metal frame":"Bastidor metálico","Acrylic bar · A and B":"Barra de acrílico · A y B","Lip joint":"Unión del retorno","Two stone gussets brace the C lip":"Dos cartelas de piedra refuerzan el retorno de C","The workshop photo of the back of C shows two small stone gusset wedges near the ends of the lip, set between the lip and the panel back. The other lips were not photographed, so their gussets are drawn translucent as an assumption.":"La foto de taller del reverso de C muestra dos cartelas de piedra en cuña cerca de los extremos del retorno, entre el retorno y el panel. Los demás retornos no se fotografiaron, así que sus cartelas se muestran translúcidas.","Gusset wedge (photo)":"Cartela en cuña (foto)","Standoffs":"Separadores","24 standoffs carry the frames":"24 separadores sostienen los bastidores","24 standoffs & wall drill positions":"24 separadores y barrenos en muro","Opening":"Vano","drills":"barrenos","acrylic":"acrílico","Info":"Info","Hide":"Ocultar","Show":"Mostrar","Controls":"Controles","Dock":"Acoplar","Float":"Flotar","Dock in control bar":"Acoplar en controles","Float info panel":"Flotar panel de info","Specs":"Medidas","Panel A / B":"Panel A / B","Panel C":"Panel C","Panel D / E":"Panel D / E","Lip":"Retorno","Inset":"Margen","Pulled off the wall, the panels reveal 24 metal standoffs, one per drill point: 6 on A and B, 4 on C, D and E. Each frame corner, plus the middle of the long rails on A and B, bolts to one.":"Al separarlos del muro, los paneles dejan ver 24 separadores metálicos, uno por barreno: 6 en A y B, 4 en C, D y E. Cada esquina del bastidor, más el centro de los rieles largos en A y B, se atornilla a uno.","24 drill points":"24 barrenos","Wall fit":"Ajuste al muro","Standoff depth & lip reach":"Separador y alcance del retorno","Inside the doorway, the orange guide line marks the wall plane, drawn through the stone. The lip is 5.9\" deep, while the face sits off the wall by the standoff, about 1.2\" of frame and 0.8\" of onyx. Lengthen the standoff in Tune to see where the lip meets the wall.":"Dentro de la puerta, la línea guía naranja marca el plano del muro a través de la piedra. El retorno tiene 15 cm de fondo, mientras que la cara queda separada del muro por el separador, 3 cm de bastidor y 2 cm de ónix. Alarga el separador en Ajustar para ver dónde alcanza al muro.","Wall plane":"Plano del muro","Story steps":"Pasos de la historia","Playback and controls":"Reproducción y controles","Live simulation controls":"Controles de simulación en vivo","What-if presets":"Escenarios","Previous step":"Paso anterior","Next step":"Siguiente paso","Play":"Reproducir","Pause":"Pausa","Play narration":"Reproducir narración","Pause narration":"Pausar narración","Reset view":"Restablecer vista","Reset camera view":"Restablecer vista de cámara","On the wall":"En el muro","Off the wall":"Sin muro","Tune":"Ajustar","Standoff":"Separador","Pull off wall":"Separar del muro","Backlight":"Retroiluminación","Color temp":"Temperatura","Labels":"Etiquetas","Frame":"Bastidor","Acrylic":"Acrílico","Drills (24)":"Barrenos (24)","Lip past wall":"Retorno pasa muro","Face off wall":"Cara-muro","Drill points":"Barrenos","Light":"Claro","Dark":"Oscuro","Daylight":"Luz día","Backlit":"Retroiluminado","Switch to daylight room (backlight off)":"Cambiar a luz de día (sin retroiluminación)","Dim room and turn on backlight":"Oscurecer sala y encender retroiluminación","Toggle color theme":"Cambiar tema de color","Switch to light theme":"Cambiar a tema claro","Switch to dark theme":"Cambiar a tema oscuro"},"segments":{"installed":"instalado","bench":"sin muro","Values at opening":"Valores al abrir"}});</script>
 </body>
 </html>
